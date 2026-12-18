@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { 
-  Gamepad2, Trophy, RotateCcw, Volume2, VolumeX, 
-  Flame, Sparkles, Zap, Award
+  Gamepad2, Trophy, RotateCcw, Volume2, VolumeX
 } from "lucide-react";
 import { Companion } from "@/lib/data";
 
@@ -18,7 +17,6 @@ interface FallingToken {
   speed: number;
   symbol: string;
   points: number;
-  hue: string;
 }
 
 export function Sanctuary({ companion }: SanctuaryProps) {
@@ -34,27 +32,26 @@ export function Sanctuary({ companion }: SanctuaryProps) {
   const animationRef = useRef<number | null>(null);
   const nextTokenId = useRef(1);
 
-  // Companion specific token definitions
-  const getTokenConfig = () => {
+  const config = useMemo(() => {
     switch (companion.id) {
       case "mochi":
         return {
           symbols: ["🍊", "🍵", "✨", "🌸"],
-          flavor: "Zen Citrus Stream",
+          flavor: "Citrus",
         };
       case "kai":
         return {
           symbols: ["🦊", "🎮", "⚡", "🔮"],
-          flavor: "Neon Kitsune Rush",
+          flavor: "Orbs",
         };
       case "koji":
       default:
         return {
           symbols: ["🎋", "☕", "💻", "⭐"],
-          flavor: "Cyber Bamboo Harvest",
+          flavor: "Bamboo",
         };
     }
-  };
+  }, [companion.id]);
 
   // Play synthesized retro Web Audio chime
   const playSound = (freq = 440, type: OscillatorType = "sine") => {
@@ -94,7 +91,7 @@ export function Sanctuary({ companion }: SanctuaryProps) {
     setScore(0);
     setCombo(1);
     setTokens([]);
-    setMascotCheer(`Let's go! Catch the ${companion.name === "Mochi" ? "citrus" : companion.name === "Kai" ? "orbs" : "bamboo"}!`);
+    setMascotCheer("Catch items to score points.");
     playSound(523.25, "triangle");
   };
 
@@ -113,9 +110,9 @@ export function Sanctuary({ companion }: SanctuaryProps) {
 
     // Dynamic mascot cheering
     if (score + earned > 300) {
-      setMascotCheer(`🔥 INSANE! ${companion.name} is hyped! Combo: ${combo}x!`);
+      setMascotCheer(`${companion.name} is cheering. Combo: ${combo}x.`);
     } else if (score + earned > 150) {
-      setMascotCheer(`⚡ Great reflexes! Keep that multiplier up!`);
+      setMascotCheer("Nice streak. Keep catching items to grow your multiplier.");
     } else {
       setMascotCheer(`Nice catch! +${earned} pts`);
     }
@@ -126,7 +123,6 @@ export function Sanctuary({ companion }: SanctuaryProps) {
     if (!isPlaying) return;
 
     const interval = setInterval(() => {
-      const config = getTokenConfig();
       const randomSymbol = config.symbols[Math.floor(Math.random() * config.symbols.length)];
       
       const newToken: FallingToken = {
@@ -136,14 +132,13 @@ export function Sanctuary({ companion }: SanctuaryProps) {
         speed: 1.2 + Math.random() * 1.6,
         symbol: randomSymbol,
         points: 10,
-        hue: companion.accentHex,
       };
 
       setTokens((prev) => [...prev.slice(-12), newToken]);
     }, 900);
 
     return () => clearInterval(interval);
-  }, [isPlaying, companion]);
+  }, [isPlaying, config]);
 
   // Animation frame for moving tokens downward
   useEffect(() => {
@@ -178,81 +173,70 @@ export function Sanctuary({ companion }: SanctuaryProps) {
     };
   }, [isPlaying]);
 
-  const config = getTokenConfig();
-
   return (
     <section id="arcade" data-chapter="arcade" className="relative py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-mono text-violet-400">
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>INTERACTIVE EXPERIMENTATION · TACTILE ARCADE</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white uppercase">
-            TACTILE <span className="text-violet-400">ARCADE</span>
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+            Catch and play
           </h2>
-          <p className="text-sm sm:text-base text-slate-400 font-mono max-w-2xl leading-relaxed">
-            Proof of 60 FPS browser responsiveness. Catch falling kinetic tokens with {companion.name} to build combos and trigger real-time Web Audio synthesis.
+          <p className="text-sm sm:text-base text-slate-400 max-w-2xl leading-relaxed">
+            Catch falling items with {companion.name} to build a combo. Missing an item resets your multiplier.
           </p>
         </div>
 
-        {/* High Score Pill */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-dock border border-white/10 text-xs font-mono">
+          <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-dock border border-white/10 text-sm">
             <Trophy className="w-4 h-4 text-amber-400" />
             <div>
-              <div className="text-[10px] text-slate-400 uppercase">High Score</div>
+              <div className="text-xs text-slate-400">High score</div>
               <div className="text-base font-bold text-white">{highScore}</div>
             </div>
           </div>
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
+            aria-label={soundEnabled ? "Turn sound effects off" : "Turn sound effects on"}
+            aria-pressed={soundEnabled}
             className="p-3 rounded-2xl glass-dock text-slate-400 hover:text-white transition-colors"
-            title="Toggle Sound FX"
+            title={soundEnabled ? "Turn sound effects off" : "Turn sound effects on"}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4 text-cyan-400" /> : <VolumeX className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Arcade Stage Box */}
       <div className="relative w-full h-[450px] sm:h-[500px] rounded-3xl overflow-hidden glass-card border border-white/15 bg-[#090d16] flex flex-col justify-between p-6">
-        {/* Top HUD */}
         <div className="flex items-center justify-between z-20">
           <div className="flex items-center gap-3">
-            <div className="text-2xl">{companion.emoji}</div>
             <div>
-              <div className="text-xs font-bold text-white font-mono">{companion.name}&apos;s Stage</div>
-              <div className="text-[11px] text-cyan-400 font-mono">{config.flavor}</div>
+              <div className="text-sm font-bold text-white">{companion.name}&apos;s game</div>
+              <div className="text-xs text-cyan-400">{config.flavor}</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-6 font-mono text-xs">
+          <div className="flex items-center gap-6 text-sm">
             <div className="text-right">
-              <span className="text-[10px] text-slate-400 uppercase block">Score</span>
+              <span className="text-xs text-slate-400 block">Score</span>
               <span className="text-2xl font-black text-white">{score}</span>
             </div>
             <div className="text-right">
-              <span className="text-[10px] text-slate-400 uppercase block">Multiplier</span>
-              <span className={`text-xl font-bold ${combo > 1 ? "text-amber-400 animate-pulse" : "text-slate-400"}`}>
+              <span className="text-xs text-slate-400 block">Multiplier</span>
+              <span className={`text-xl font-bold ${combo > 1 ? "text-cyan-300" : "text-slate-400"}`}>
                 {combo}x
               </span>
             </div>
           </div>
         </div>
 
-        {/* Live Mascot Commentary Banner */}
-        <div className="self-center z-20 px-4 py-1.5 rounded-full glass-dock text-xs font-mono text-slate-300 border border-white/10 flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span>{mascotCheer}</span>
+        <div className="self-center z-20 px-4 py-1.5 rounded-full glass-dock text-sm text-slate-300 border border-white/10">
+          <span aria-live="polite" aria-atomic="true">{mascotCheer}</span>
         </div>
 
-        {/* Interactive Playfield with Falling Tokens */}
         <div className="absolute inset-0 z-10 overflow-hidden pointer-events-auto">
           {isPlaying ? (
             tokens.map((token) => (
               <button
+                type="button"
                 key={token.id}
                 onClick={() => handleCatchToken(token.id, token.points)}
                 style={{
@@ -260,47 +244,47 @@ export function Sanctuary({ companion }: SanctuaryProps) {
                   top: `${token.y}%`,
                   transform: "translate(-50%, -50%)",
                 }}
-                className="absolute text-3xl sm:text-4xl p-2 cursor-pointer hover:scale-125 active:scale-95 transition-transform duration-75 select-none filter drop-shadow-[0_0_12px_rgba(6,182,212,0.6)]"
+                className="absolute text-3xl sm:text-4xl p-2 cursor-pointer hover:scale-110 active:scale-95 transition-transform duration-75 select-none"
+                aria-label={`Catch item worth ${token.points} points`}
               >
                 {token.symbol}
               </button>
             ))
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4 bg-black/40 backdrop-blur-sm z-30">
-              <div className="text-5xl">{companion.emoji}</div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4 bg-black/70 z-30">
               <div className="text-center space-y-1">
-                <h3 className="text-xl font-bold text-white uppercase tracking-wider font-mono">
-                  {config.flavor}
+                <h3 className="text-xl font-bold text-white">
+                  Catch the falling items
                 </h3>
-                <p className="text-xs text-slate-400 font-mono max-w-sm">
+                <p className="text-sm text-slate-300 max-w-sm">
                   Click falling tokens before they hit the ground. Keep your combo alive!
                 </p>
               </div>
               <button
+                type="button"
                 onClick={startGame}
-                className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs uppercase tracking-widest flex items-center gap-2 shadow-2xl hover:scale-105 transition-all"
+                className="px-8 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm flex items-center gap-2 transition-colors"
               >
                 <Gamepad2 className="w-4 h-4" />
-                <span>Start Game</span>
+                <span>Start game</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Bottom Control Bar */}
-        <div className="flex items-center justify-between z-20 pt-4 border-t border-white/10 text-xs font-mono text-slate-400">
+        <div className="flex items-center justify-between z-20 pt-4 border-t border-white/10 text-sm text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Web Audio Synthesizer Active</span>
+            <span>Sound effects {soundEnabled ? "on" : "off"}</span>
           </div>
 
           {isPlaying && (
             <button
+              type="button"
               onClick={startGame}
               className="flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Game</span>
+              <span>Reset game</span>
             </button>
           )}
         </div>

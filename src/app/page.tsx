@@ -64,7 +64,6 @@ export default function Home() {
       {isPreloading && (
         <Preloader
           companionName={selectedCompanion.name}
-          companionEmoji={selectedCompanion.emoji}
           onComplete={() => setIsPreloading(false)}
         />
       )}
@@ -91,9 +90,9 @@ export default function Home() {
           onSelectCompanion={handleSelectCompanion}
         />
 
-        <CaseStudies companion={selectedCompanion} />
+        <CaseStudies />
 
-        <Systems companion={selectedCompanion} />
+        <Systems />
 
         <Sanctuary companion={selectedCompanion} />
 

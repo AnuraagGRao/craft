@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { MessageSquare, RefreshCw, Sparkles, ChevronUp, X } from "lucide-react";
 import { Companion, COMPANIONS } from "@/lib/data";
 
 interface CompanionGuideProps {
@@ -22,49 +21,49 @@ export function CompanionGuide({ companion, onSelectCompanion }: CompanionGuideP
     switch (chap) {
       case "companions":
         if (companion.id === "mochi") {
-          return "Welcome to the crew roster. Pick whoever matches your rhythm today.";
+          return "Choose a companion to explore.";
         }
         if (companion.id === "kai") {
-          return "Character showcase! Equip me if you want maximum FPS and neon sound waves!";
+          return "Meet the companions and choose one for the studio.";
         }
-        return "Welcome to the crew roster. Each of us was trained on distinct edge systems.";
+        return "Meet the companions and choose one for the studio.";
 
       case "case-studies":
         if (companion.id === "mochi") {
-          return "Take your time inspecting each system. Uptime is peaceful and steady.";
+          return "Browse the projects and open anything that interests you.";
         }
         if (companion.id === "kai") {
-          return "Full production roster! Check the 60 FPS canvas loop on Tetra and Audio DSP!";
+          return "Browse the projects and open anything that interests you.";
         }
-        return "Real-world production systems below. Note the zero-server crypto tools in utils and battery telemetry in VoltWatch.";
+        return "Browse the projects and open anything that interests you.";
 
       case "systems":
         if (companion.id === "mochi") {
-          return "Zero-knowledge architecture. Your payloads stay in local memory, untouched.";
+          return "This section covers some of the tools and systems I work with.";
         }
         if (companion.id === "kai") {
-          return "16.6ms render loops locked! Lag is the enemy, fluid frames are forever.";
+          return "This section covers some of the tools and systems I work with.";
         }
-        return "Sub-15ms edge compute across 300+ global nodes. Cold starts don't exist here.";
+        return "This section covers some of the tools and systems I work with.";
 
       case "arcade":
       case "sanctuary":
         if (companion.id === "mochi") {
-          return "Catch the falling citrus. Breathe in, breathe out, keep your combo smooth.";
+          return "Catch the falling items and try to keep your combo going.";
         }
         if (companion.id === "kai") {
-          return "Arcade stage! Let's see if you can break 300 points before an orb drops!";
+          return "Catch the falling items and try to keep your combo going.";
         }
-        return "Arcade time! Catch fresh bamboo and hit that 8x multiplier!";
+        return "Catch the falling items and try to keep your combo going.";
 
       case "contact":
         if (companion.id === "mochi") {
-          return "End of the flight. Drink some tea, check out the live subdomains.";
+          return "Thanks for exploring. Use the links below to get in touch.";
         }
         if (companion.id === "kai") {
-          return "Thanks for rolling through! Hit me up to build high-FPS interactive tech.";
+          return "Thanks for exploring. Use the links below to get in touch.";
         }
-        return "Bangalore edge node operational. Ping Radi if you need high-throughput systems.";
+        return "Thanks for exploring. Use the links below to get in touch.";
 
       default:
         return companion.speechBubbles[0];
@@ -116,59 +115,58 @@ export function CompanionGuide({ companion, onSelectCompanion }: CompanionGuideP
 
   return (
     <div className="fixed bottom-5 right-5 z-40 max-w-sm sm:max-w-md pointer-events-none flex flex-col items-end gap-2 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      {/* Speech Bubble */}
-      <div
+      <button
+        type="button"
         onClick={handleMascotClick}
-        className="pointer-events-auto cursor-pointer p-3.5 rounded-2xl glass-dock bg-[#090d16]/95 border border-white/20 text-xs shadow-2xl max-w-xs transition-all hover:scale-[1.02] hover:border-cyan-500/40 relative group"
+        aria-label={`${companion.name}: ${currentSpeech} Show another message`}
+        className="pointer-events-auto cursor-pointer p-3.5 rounded-2xl glass-dock text-left text-sm max-w-xs transition-colors hover:border-cyan-500/40"
         title="Click companion for more thoughts"
       >
-        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-cyan-400 uppercase tracking-wider mb-1">
-          <div className="flex items-center gap-1">
-            <span>{companion.emoji}</span>
-            <span>{companion.name} · {activeChapter.replace("-", " ")}</span>
-          </div>
-          <span className="text-slate-500 group-hover:text-cyan-300">tap</span>
+        <div className="flex items-center justify-between gap-2 text-xs text-cyan-400 mb-1">
+          <span>{companion.name}</span>
         </div>
-        <p className="font-sans text-slate-200 leading-snug">
+        <span className="block text-slate-200 leading-snug">
           &ldquo;{currentSpeech}&rdquo;
-        </p>
-      </div>
+        </span>
+      </button>
 
-      {/* Floating Avatar Pod & Switcher */}
       <div className="pointer-events-auto flex items-center gap-2">
-        {/* Companion Quick Switcher Dropup */}
         {isMenuOpen && (
-          <div className="flex items-center gap-1.5 p-1.5 rounded-full glass-dock bg-[#090d16]/95 border border-white/20 shadow-xl animate-in zoom-in-95 duration-150">
+          <div className="flex items-center gap-1.5 p-2 rounded-2xl glass-dock">
             {Object.values(COMPANIONS).map((c) => (
               <button
                 key={c.id}
+                type="button"
                 onClick={() => {
                   onSelectCompanion(c);
                   setIsMenuOpen(false);
                 }}
-                className={`p-2 rounded-full text-base transition-all ${
+                aria-label={`Select ${c.name}`}
+                aria-pressed={c.id === companion.id}
+                className={`px-3 py-2 rounded-xl text-sm transition-colors ${
                   c.id === companion.id
-                    ? "bg-white/20 scale-110 shadow-md"
-                    : "hover:bg-white/10 opacity-70 hover:opacity-100"
+                    ? "bg-cyan-500 text-slate-950"
+                    : "text-slate-300 hover:bg-white/10"
                 }`}
-                title={`Switch to ${c.name} (${c.species})`}
               >
-                {c.emoji}
+                {c.name}
               </button>
             ))}
           </div>
         )}
 
-        {/* Circular Mascot Badge with Circular Scroll Progress */}
         <div className="relative group">
           <button
+            type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="relative w-14 h-14 rounded-full overflow-hidden glass-card p-1 border-2 shadow-2xl cursor-pointer hover:scale-110 transition-transform active:scale-95"
+            aria-expanded={isMenuOpen}
+            aria-haspopup="true"
+            className="relative w-14 h-14 rounded-full overflow-hidden glass-card p-1 border-2 cursor-pointer transition-colors"
             style={{
-              borderColor: companion.accentHex,
-              boxShadow: `0 0 20px ${companion.accentHex}40`,
+              borderColor: "#06b6d4",
             }}
-            title="Click to change companion"
+            title="Change companion"
+            aria-label={`Change companion. Current companion: ${companion.name}`}
           >
             <div className="relative w-full h-full rounded-full overflow-hidden bg-slate-950">
               <Image
@@ -180,9 +178,8 @@ export function CompanionGuide({ companion, onSelectCompanion }: CompanionGuideP
             </div>
           </button>
 
-          {/* Scroll progress ring overlay indicator */}
           <div
-            className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-[#090d16] text-cyan-300 border border-white/20 shadow"
+            className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900 text-cyan-300 border border-white/20"
             title={`${scrollProgress}% page scrolled`}
           >
             {scrollProgress}%

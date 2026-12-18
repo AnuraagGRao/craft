@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { 
-  Sparkles, Shield, Cpu, Zap, Volume2, 
-  ArrowRight, CheckCircle2, Award, Terminal, Eye, RotateCw, Layers
+  Shield, Cpu, Volume2, ArrowRight, CheckCircle2, Eye, RotateCw, Layers
 } from "lucide-react";
 import { Companion, COMPANIONS } from "@/lib/data";
 
@@ -26,7 +25,7 @@ export function MascotShowcase({
 }: MascotShowcaseProps) {
   const [inspectingId, setInspectingId] = useState<string>(activeCompanion.id);
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
-  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0, shineX: 50, shineY: 50 });
+  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
   const [isSpeaking, setIsSpeaking] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -39,13 +38,11 @@ export function MascotShowcase({
     setMouseTilt({
       x: (y - 0.5) * -16, // rotateX
       y: (x - 0.5) * 16,  // rotateY
-      shineX: x * 100,
-      shineY: y * 100,
     });
   };
 
   const handlePointerLeave = () => {
-    setMouseTilt({ x: 0, y: 0, shineX: 50, shineY: 50 });
+    setMouseTilt({ x: 0, y: 0 });
   };
 
   // Play cute retro Web Audio chirp for the companion
@@ -93,62 +90,55 @@ export function MascotShowcase({
       data-chapter="companions"
       className="relative py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20"
     >
-      {/* Section Header */}
       <div className="space-y-4 mb-16 text-center max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-400">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>CHARACTER ARCHITECTURE &amp; ORIGIN DOSSIER</span>
-        </div>
-        <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white uppercase">
-          THE <span className="text-cyan-400">COMPANIONS</span>
+        <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+          Meet the companions
         </h2>
-        <p className="text-sm sm:text-base text-slate-400 font-mono leading-relaxed">
-          Three living AI-generated operators, each engineered with a distinct systems discipline, tactical gear loadout, and philosophical doctrine.
+        <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+          Choose a character to follow you through the studio.
         </p>
       </div>
 
-      {/* Main Showcase Stage: Split 3D Tilt Card & Technical Dossier */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        {/* Left Column: Interactive 3D Holographic Card (5 cols) */}
         <div className="lg:col-span-5 flex flex-col items-center">
-          {/* View Mode Switcher Pill */}
-          <div className="mb-4 p-1 rounded-2xl glass-dock border border-white/15 flex items-center gap-1 text-xs font-mono">
+          <div className="mb-4 p-1 rounded-2xl glass-dock border border-white/15 flex items-center gap-1 text-sm">
             <button
+              type="button"
               onClick={() => setViewMode("3d")}
-              className={`px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+              aria-pressed={viewMode === "3d"}
+              className={`px-3.5 py-1.5 rounded-xl transition-colors flex items-center gap-1.5 ${
                 viewMode === "3d"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm font-semibold"
+                  ? "bg-cyan-500 text-slate-950 font-semibold"
                   : "text-slate-400 hover:text-white"
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>3D WebGL</span>
+              <span>3D view</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setViewMode("2d")}
-              className={`px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
+              aria-pressed={viewMode === "2d"}
+              className={`px-3.5 py-1.5 rounded-xl transition-colors flex items-center gap-1.5 ${
                 viewMode === "2d"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm font-semibold"
+                  ? "bg-cyan-500 text-slate-950 font-semibold"
                   : "text-slate-400 hover:text-white"
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>2D Dossier</span>
+              <span>2D art</span>
             </button>
           </div>
 
-          {/* Card Container with Perspective Tilt */}
           <div
             onPointerMove={viewMode === "2d" ? handlePointerMove : undefined}
             onPointerLeave={viewMode === "2d" ? handlePointerLeave : undefined}
-            className="relative w-80 h-[430px] sm:w-96 sm:h-[480px] rounded-3xl p-3 glass-card border border-white/20 shadow-2xl overflow-hidden select-none"
+            className="relative w-80 h-[430px] sm:w-96 sm:h-[480px] rounded-3xl p-3 glass-card border border-white/20 overflow-hidden select-none"
             style={{
               transform: viewMode === "2d" ? `perspective(1000px) rotateX(${mouseTilt.x}deg) rotateY(${mouseTilt.y}deg)` : undefined,
-              borderColor: inspectedCompanion.accentHex + "60",
-              boxShadow: `0 25px 60px -15px ${inspectedCompanion.accentHex}35`,
             }}
-            title={viewMode === "3d" ? "Click & Drag in 3D · Click to hop" : "Click to hear companion voice line"}
+            title={viewMode === "3d" ? "Click and drag to rotate the model; click to hop" : "Move the pointer to tilt the artwork"}
           >
             {viewMode === "3d" ? (
               <Companion3DViewer
@@ -159,19 +149,7 @@ export function MascotShowcase({
               />
             ) : (
               <>
-                {/* Holographic foil shimmer */}
-                <div
-                  className="absolute inset-0 rounded-3xl pointer-events-none opacity-20 group-hover:opacity-40 transition-opacity z-20"
-                  style={{
-                    background: `radial-gradient(circle at ${mouseTilt.shineX}% ${mouseTilt.shineY}%, rgba(255,255,255,0.8) 0%, transparent 60%)`,
-                  }}
-                />
-
-                {/* Mascot Image */}
-                <div 
-                  className="relative w-full h-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer"
-                  onClick={playVoiceChirp}
-                >
+                <div className="group relative w-full h-full rounded-2xl overflow-hidden bg-slate-950">
                   <Image
                     src={inspectedCompanion.imageSrc}
                     alt={inspectedCompanion.name}
@@ -180,19 +158,19 @@ export function MascotShowcase({
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
 
-                  {/* Top Status Badges */}
                   <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-                    <div className="px-3 py-1 rounded-full glass-dock text-[11px] font-mono font-bold text-white flex items-center gap-1.5 border border-white/15">
-                      <span className="text-base">{inspectedCompanion.emoji}</span>
+                    <div className="px-3 py-1 rounded-full glass-dock text-sm font-medium text-white border border-white/15">
                       <span>{inspectedCompanion.species}</span>
                     </div>
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         playVoiceChirp();
                       }}
-                      className={`p-2 rounded-full glass-dock border border-white/15 text-slate-300 hover:text-white transition-all ${
-                        isSpeaking ? "scale-110 text-cyan-300" : ""
+                      aria-label={isSpeaking ? "Playing companion sound" : "Play companion sound"}
+                      className={`p-2 rounded-full glass-dock border border-white/15 text-slate-300 hover:text-white transition-colors ${
+                        isSpeaking ? "text-cyan-300" : ""
                       }`}
                       title="Voice line"
                     >
@@ -200,9 +178,8 @@ export function MascotShowcase({
                     </button>
                   </div>
 
-                  {/* Bottom Quote Strip */}
                   <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl glass-dock bg-slate-950/85 border border-white/15 z-10 space-y-1">
-                    <div className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider font-semibold">
+                    <div className="text-xs text-cyan-400 font-semibold">
                       Mantra
                     </div>
                     <p className="text-xs font-sans text-slate-100 italic leading-snug">
@@ -214,7 +191,6 @@ export function MascotShowcase({
             )}
           </div>
 
-          {/* Quick Roster Selector Tabs */}
           <div className="mt-6 flex items-center gap-2 p-1.5 rounded-2xl glass-dock border border-white/15">
             {Object.values(COMPANIONS).map((c) => {
               const isSelected = c.id === inspectingId;
@@ -222,13 +198,14 @@ export function MascotShowcase({
                 <button
                   key={c.id}
                   onClick={() => setInspectingId(c.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono transition-all ${
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm transition-colors ${
                     isSelected
-                      ? "bg-white/15 text-white border border-white/30 shadow-lg scale-105 font-bold"
+                      ? "bg-cyan-500 text-slate-950 font-semibold"
                       : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
                   }`}
                 >
-                  <span className="text-base">{c.emoji}</span>
                   <span>{c.name}</span>
                 </button>
               );
@@ -236,11 +213,10 @@ export function MascotShowcase({
           </div>
         </div>
 
-        {/* Right Column: Character Dossier & Engineering Role (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 uppercase tracking-widest">
-              <span>{inspectedCompanion.title}</span>
+            <div className="text-sm text-cyan-400">
+              {inspectedCompanion.title}
             </div>
             <h3 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               {inspectedCompanion.name} · {inspectedCompanion.species}
@@ -250,13 +226,12 @@ export function MascotShowcase({
             </p>
           </div>
 
-          {/* Tactical Role & Attire Breakdown */}
-          <div className="space-y-3 p-5 rounded-2xl bg-white/[0.03] border border-white/10 font-mono text-xs">
+          <div className="space-y-3 p-5 rounded-2xl bg-white/[0.03] border border-white/10 text-sm">
             <div className="flex items-start gap-3">
               <Shield className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
               <div>
-                <span className="text-slate-400 block uppercase text-[10px] tracking-wider">
-                  Systems Domain &amp; Responsibility
+                <span className="text-slate-400 block mb-1">
+                  Role
                 </span>
                 <span className="text-white font-semibold">
                   {inspectedCompanion.role}
@@ -265,10 +240,10 @@ export function MascotShowcase({
             </div>
 
             <div className="flex items-start gap-3 pt-2 border-t border-white/[0.06]">
-              <Cpu className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+              <Cpu className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
               <div>
-                <span className="text-slate-400 block uppercase text-[10px] tracking-wider">
-                  Tactical Attire &amp; Gear
+                <span className="text-slate-400 block mb-1">
+                  Appearance
                 </span>
                 <span className="text-slate-300">
                   {inspectedCompanion.gear}
@@ -277,52 +252,24 @@ export function MascotShowcase({
             </div>
           </div>
 
-          {/* Performance Telemetry Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-            <div className="p-3.5 rounded-xl glass-dock border border-white/10">
-              <span className="text-[10px] text-slate-400 block uppercase">Edge Latency</span>
-              <span className="text-base font-bold text-cyan-400">
-                {inspectedCompanion.stats.latency}
-              </span>
-            </div>
-            <div className="p-3.5 rounded-xl glass-dock border border-white/10">
-              <span className="text-[10px] text-slate-400 block uppercase">Focus State</span>
-              <span className="text-base font-bold text-white">
-                {inspectedCompanion.stats.focus}
-              </span>
-            </div>
-            <div className="p-3.5 rounded-xl glass-dock border border-white/10">
-              <span className="text-[10px] text-slate-400 block uppercase">Vibe Rating</span>
-              <span className="text-base font-bold text-emerald-400">
-                {inspectedCompanion.stats.vibeRating}
-              </span>
-            </div>
-            <div className="p-3.5 rounded-xl glass-dock border border-white/10">
-              <span className="text-[10px] text-slate-400 block uppercase">Render Loop</span>
-              <span className="text-base font-bold text-amber-400">
-                {inspectedCompanion.stats.renderBudget}
-              </span>
-            </div>
-          </div>
-
-          {/* Equip & Turntable Buttons */}
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               onClick={() => onSelectCompanion(inspectedCompanion)}
-              className={`px-6 py-3.5 rounded-2xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-xl hover:scale-105 ${
+              type="button"
+              className={`px-6 py-3.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors ${
                 activeCompanion.id === inspectedCompanion.id
-                  ? "bg-emerald-500 text-slate-950 shadow-emerald-500/25"
+                  ? "bg-cyan-500 text-slate-950"
                   : "bg-white text-slate-950 hover:bg-slate-200"
               }`}
             >
               {activeCompanion.id === inspectedCompanion.id ? (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Currently Equipped Companion</span>
+                   <span>Selected for the studio</span>
                 </>
               ) : (
                 <>
-                  <span>Equip {inspectedCompanion.name} Across Studio</span>
+                   <span>Use {inspectedCompanion.name}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -330,48 +277,41 @@ export function MascotShowcase({
 
             <Link
               href="/companions"
-              className="px-5 py-3.5 rounded-2xl glass-dock text-slate-200 hover:text-white border border-white/20 text-xs font-mono uppercase tracking-wider flex items-center gap-2 hover:bg-white/10 transition-all shadow-lg hover:scale-105"
+              className="px-5 py-3.5 rounded-xl glass-dock text-slate-200 hover:text-white border border-white/20 text-sm flex items-center gap-2 hover:bg-white/10 transition-colors"
             >
               <RotateCw className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Open 3D Turntable Lab</span>
+              <span>Explore 3D view</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Architecture & Identity Atelier Strip */}
       <div className="mt-20 pt-10 border-t border-white/[0.08] space-y-6">
         <div className="text-center space-y-1">
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-400 font-semibold">
-            ARCHITECTURE &amp; IDENTITY ATELIER
-          </span>
           <h4 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            Why Animal Companions Over Corporate Headshots
+            About the companion designs
           </h4>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 rounded-2xl glass-card border border-white/10 space-y-3">
-            <div className="text-xs font-mono text-cyan-400 font-bold">01 · OPERATIONAL ROLES</div>
-            <h5 className="text-base font-bold text-white">Distinct Engineering Doctrines</h5>
+            <h5 className="text-base font-bold text-white">Character roles</h5>
             <p className="text-xs text-slate-400 leading-relaxed font-sans">
-              Rather than generic corporate portraits, three iconic animal operators anchor the ecosystem: a systems architect cyber panda, an unbothered SRE capybara, and a high-FPS arcade kitsune.
+              Each character has a role, an appearance, and a short description. Choosing one changes the companion used throughout the studio.
             </p>
           </div>
 
           <div className="p-6 rounded-2xl glass-card border border-white/10 space-y-3">
-            <div className="text-xs font-mono text-violet-400 font-bold">02 · TACTILE FOIL &amp; LIGHTING</div>
-            <h5 className="text-base font-bold text-white">Interactive Pointer Specular</h5>
+            <h5 className="text-base font-bold text-white">2D and 3D views</h5>
             <p className="text-xs text-slate-400 leading-relaxed font-sans">
-              Engineered with cinematic rim illumination and pointer-reactive holographic sheen that catches scene lighting on tilt without heavy video streaming overhead.
+              The 2D artwork responds to pointer movement. The 3D view can be rotated with a mouse or touch.
             </p>
           </div>
 
           <div className="p-6 rounded-2xl glass-card border border-white/10 space-y-3">
-            <div className="text-xs font-mono text-emerald-400 font-bold">03 · RUNTIME HOOKS</div>
-            <h5 className="text-base font-bold text-white">Wired Into Edge Subsystems</h5>
+            <h5 className="text-base font-bold text-white">Sound</h5>
             <p className="text-xs text-slate-400 leading-relaxed font-sans">
-              Every mascot directly interfaces with edge runtimes: steering the 3D WebGL flight stage, driving synthesized Web Audio chimes, and anchoring resident subdomain beacons.
+              The sound button plays a short tone generated by your browser.
             </p>
           </div>
         </div>

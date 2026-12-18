@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,23 +7,18 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://craft.anuraaggrao.com"),
-  title: "Craft Studio · Anuraag G Rao | Systems Architect & Creative Technologist",
-  description: "Systems Architect & Creative Technologist in Bangalore. High-throughput edge infrastructure, zero-server privacy utilities, and tactile 60 FPS interfaces.",
+  title: "Craft Studio | Anuraag G Rao",
+  description: "Software projects, browser-based tools, interactive graphics, and character models by Anuraag G Rao.",
   keywords: ["Anuraag G Rao", "Craft Studio", "Systems Architect", "Edge Computing", "Cloudflare Workers", "Web Crypto", "Creative Technologist", "Bangalore"],
   authors: [{ name: "Anuraag G Rao", url: "https://anuraaggrao.com" }],
   icons: {
     icon: "/favicon.ico",
   },
   openGraph: {
-    title: "Craft Studio · Anuraag G Rao | 3D Interactive Atelier & Systems Engine",
-    description: "Interactive 3D camera flight, real-time Web Audio DSP synthesis, and 10 production systems case studies.",
+    title: "Craft Studio | Anuraag G Rao",
+    description: "Explore software, browser-based tools, audio experiments, games, and interactive 3D characters.",
     url: "https://craft.anuraaggrao.com",
     siteName: "Craft Studio · Anuraag G Rao",
     images: [
@@ -39,8 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Craft Studio · Anuraag G Rao | 3D Interactive Atelier",
-    description: "Interactive 3D camera flight, real-time Web Audio DSP synthesis, and 10 production systems case studies.",
+    title: "Craft Studio | Anuraag G Rao",
+    description: "Explore software, browser-based tools, audio experiments, games, and interactive 3D characters.",
     images: ["/og-image.jpg"],
   },
 };
@@ -53,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

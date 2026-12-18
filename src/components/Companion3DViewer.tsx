@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Companion } from "@/lib/data";
-import { RotateCw, Play, Pause, Sparkles, Volume2 } from "lucide-react";
+import { Volume2 } from "lucide-react";
 
 interface Companion3DViewerProps {
   companion: Companion;
@@ -751,37 +751,34 @@ export function Companion3DViewer({
         title="Click & Drag to rotate 360° · Click to Hop"
       />
 
-      {/* Floating HUD Badges */}
       <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
-        <div className="px-3 py-1 rounded-full glass-dock text-[11px] font-mono font-bold text-white flex items-center gap-2 border border-white/20">
-          <span className="text-base">{companion.emoji}</span>
+        <div className="px-3 py-1 rounded-full glass-dock text-sm font-medium text-white border border-white/20">
           <span>{companion.species}</span>
-          <span className="text-cyan-400">· 3D WEBGL</span>
         </div>
 
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             if (onChirp) onChirp();
           }}
-          className={`pointer-events-auto p-2.5 rounded-full glass-dock border border-white/20 text-slate-300 hover:text-white transition-all ${
-            isSpeaking ? "scale-110 text-cyan-300 ring-2 ring-cyan-400" : ""
+          aria-label={isSpeaking ? "Playing companion sound" : "Play companion sound"}
+          className={`pointer-events-auto p-2.5 rounded-full glass-dock border border-white/20 text-slate-300 hover:text-white transition-colors ${
+            isSpeaking ? "text-cyan-300 ring-2 ring-cyan-400" : ""
           }`}
-          title="Play companion synthesized voice"
+          title="Play companion sound"
         >
           <Volume2 className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Bottom Azimuth HUD Pill */}
-      <div className="absolute bottom-4 left-4 right-4 pointer-events-none z-10 flex items-center justify-between text-xs font-mono">
-        <div className="px-3 py-1.5 rounded-xl glass-dock bg-slate-950/80 border border-white/15 text-cyan-400 flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 animate-spin" />
-          <span>AZIMUTH: {azimuthDeg}°</span>
+      <div className="absolute bottom-4 left-4 right-4 pointer-events-none z-10 flex items-center justify-between text-sm">
+        <div className="px-3 py-1.5 rounded-xl glass-dock border border-white/15 text-cyan-400 flex items-center gap-2">
+          <span>View angle: {azimuthDeg}°</span>
         </div>
 
-        <div className="px-3 py-1.5 rounded-xl glass-dock bg-slate-950/80 border border-white/15 text-slate-400 text-[10px]">
-          DRAG TO ROTATE · CLICK TO HOP
+        <div className="px-3 py-1.5 rounded-xl glass-dock border border-white/15 text-slate-300 text-xs">
+          Drag to rotate · click to hop
         </div>
       </div>
     </div>

@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { 
-  Sparkles, Terminal, Moon, Sun, ExternalLink, 
-  ChevronDown, Gamepad2, Layers, Send, Code2
-} from "lucide-react";
+import { Moon, Sun, ChevronDown, Gamepad2 } from "lucide-react";
 import { COMPANIONS, Companion } from "@/lib/data";
 
 interface NavbarProps {
@@ -26,105 +23,96 @@ export function Navbar({
   return (
     <header className="fixed top-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none flex justify-center">
       <div className="w-full max-w-6xl flex items-center justify-between gap-3">
-        {/* Left: Brand Pill with Bangalore Live Beacon */}
         <Link
           href="/"
-          className="glass-dock pointer-events-auto h-12 px-4 rounded-full flex items-center gap-3 transition-all hover:scale-[1.02] shadow-xl"
+          className="glass-dock pointer-events-auto h-12 px-4 rounded-full flex items-center gap-3 transition-colors hover:border-cyan-500/40"
         >
           <div className="flex items-center gap-1.5 font-bold tracking-tight text-sm">
             <span className="text-white">Anuraag G Rao</span>
-            <span className="text-xs text-cyan-400 font-mono hidden sm:inline">
-              / craft
+            <span className="text-xs text-cyan-400 hidden sm:inline">
+              Craft Studio
             </span>
           </div>
           <div className="h-4 w-px bg-white/10 hidden sm:block" />
-          {/* Bangalore Beacon */}
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="hidden xs:inline">BLR</span>
-          </div>
         </Link>
 
-        {/* Center: Primary Navigation Links */}
         <nav className="glass-dock pointer-events-auto h-12 px-2 rounded-full hidden md:flex items-center gap-1">
           <Link
             href="/companions"
-            className="px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10 flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-sm text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10 flex items-center gap-1.5 transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             <span>Companions</span>
           </Link>
           <a
             href="#case-studies"
-            className="px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
           >
-            Case Studies
+            Projects
           </a>
           <a
             href="#systems"
-            className="px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
           >
-            Systems
+            Focus areas
           </a>
           <a
             href="#arcade"
-            className="px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-sm text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 flex items-center gap-1.5 transition-colors"
           >
             <Gamepad2 className="w-3.5 h-3.5" />
             <span>Arcade</span>
           </a>
           <a
             href="#contact"
-            className="px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+            className="px-3.5 py-1.5 rounded-full text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
           >
             Contact
           </a>
         </nav>
 
-        {/* Right: Companion Switcher + Theme Toggle + GitHub */}
         <div className="glass-dock pointer-events-auto h-12 px-2 rounded-full flex items-center gap-1.5 relative">
-          {/* Companion Switcher Dropdown */}
           <div className="relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 hover:bg-white/10 transition-colors border border-white/10"
-              title="Switch Animal Companion"
+              aria-expanded={isDropdownOpen}
+              aria-haspopup="true"
+              aria-label={`Choose a companion. Current companion: ${currentCompanion.name}`}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-white/5 hover:bg-white/10 transition-colors border border-white/10"
             >
-              <span className="text-sm">{currentCompanion.emoji}</span>
-              <span className="font-mono text-slate-200 hidden sm:inline">
+              <span className="text-slate-200 hidden sm:inline">
                 {currentCompanion.name}
               </span>
               <ChevronDown className="w-3 h-3 text-slate-400" />
             </button>
 
-            {/* Dropdown Menu */}
             {isDropdownOpen && (
               <div
-                className="absolute right-0 mt-3 w-52 p-2 rounded-2xl glass-dock bg-slate-950/95 border border-white/15 shadow-2xl space-y-1 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 mt-3 w-52 p-2 rounded-2xl glass-dock space-y-1"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="text-[10px] font-mono uppercase text-slate-400 px-2 py-1">
-                  Select Companion
+                <div className="text-xs text-slate-400 px-2 py-1">
+                  Choose a companion
                 </div>
                 {Object.values(COMPANIONS).map((c) => {
                   const isSelected = c.id === currentCompanion.id;
                   return (
                     <button
                       key={c.id}
+                      type="button"
                       onClick={() => {
                         onSelectCompanion(c);
                         setIsDropdownOpen(false);
                       }}
-                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs transition-all ${
+                      aria-pressed={isSelected}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-sm transition-colors ${
                         isSelected
                           ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
                           : "text-slate-300 hover:bg-white/5"
                       }`}
                     >
-                      <span className="text-lg">{c.emoji}</span>
                       <div className="min-w-0">
                         <div className="font-semibold text-slate-100">{c.name}</div>
-                        <div className="text-[10px] text-slate-400 truncate">{c.species}</div>
+                        <div className="text-xs text-slate-400 truncate">{c.species}</div>
                       </div>
                     </button>
                   );
@@ -133,16 +121,14 @@ export function Navbar({
             )}
           </div>
 
-          {/* Theme Toggle */}
           <button
             onClick={onToggleTheme}
-            aria-label="Toggle Theme"
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             className="p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-cyan-300" />}
           </button>
 
-          {/* GitHub */}
           <a
             href="https://github.com/AnuraagGRao"
             target="_blank"
